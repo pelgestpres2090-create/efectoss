@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Base de Datos de Efectos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        #search {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+</head>
+<body>
+    <h1>Base de Datos de Efectos</h1>
+    <input type="text" id="search" placeholder="Buscar efectos..." onkeyup="filterTable()">
+    <table id="effectsTable">
+        <thead>
+            <tr>
+                <th>Nro</th>
+                <th>Efecto</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- Los datos se insertan aquí mediante JavaScript -->
+        </tbody>
+    </table>
+    <button onclick="exportToCSV()">Exportar a CSV</button>
+
+    <script>
+        // Datos de los efectos
+        const effects = [
+            { Nro: 1, Efecto: "PAPELES EN HOJA; TIPO DE PAPEL: AFICHE, DIMENSION: 70 X 100 Cm, GRAMAJE: 65 GR/M2, PRESENTACION: UNIDAD, CERTIFICADO FORESTAL (GFS): CON, PORC. FIBRAS RECICLADAS: 40 %" },
+            { Nro: 2, Efecto: "PAPELES ESPECIALES P/IMPRESION; DIMENSION: A4, GRAMAJE: 90 GR/M2, PRESENTACION: RESMA X 250 UN, TIPO: ALTA DEFINICION, USO: IMPRESORA, CERTIFICADO FORESTAL (GFS): SIN, PORC. FIBRAS RECICLADAS: 0 %, CERT. FIBRA ALTERNATIVA (FCA): SIN" },
+            { Nro: 3, Efecto: "PAPELES ESPECIALES P/IMPRESION; DIMENSION: A4, GRAMAJE: 90 GR/M2, PRESENTACION: RESMA X 250 UN, TIPO: ALTA DEFINICION, USO: IMPRESORA, CERTIFICADO FORESTAL (GFS): SIN, PORC. FIBRAS RECICLADAS: 0 %, CERT. FIBRA ALTERNATIVA (FCA): SIN" },
+            { Nro: 4, Efecto: "PAPELES EN ROLLO; TIPO DE PAPEL: ARARA, LONGITUD: 100 Cm, ANCHO: 100 Cm, CERTIFICADO FORESTAL (GFS): CON, PORC. FIBRAS RECICLADAS: 50 %" },
+            { Nro: 5, Efecto: "PAPELES EN ROLLO; TIPO DE PAPEL: AUTOADHESIVO, LONGITUD: 100 Cm, ANCHO: 45 CM, CERTIFICADO FORESTAL (GFS): SIN, PORC. FIBRAS RECICLADAS: 0 %" },
+            { Nro: 6, Efecto: "PAPELES ENCUADERNADOS; CANT. DE HOJAS: 200, TAMAÑO: OFICIO, TIPO: LIBRO DE ACTAS, CERTIFICADO FORESTAL (GFS): SIN, PORC. FIBRAS RECICLADAS: 0 %, CERT. FIBRA ALTERNATIVA (FCA): SIN" },
+            { Nro: 7, Efecto: "SOBRES DE PAPEL; TIPO: PAPEL MADERA, TAMAÑO: A4, GRAMAJE: 80 GR/M2, PRESENTACION: ENVASE X 100 UN, CERTIFICADO FORESTAL (GFS): SIN, PORC. FIBRAS RECICLADAS: 0 %, CERT. FIBRA ALTERNATIVA (FCA): SIN, CERTIFICACION SOSTENIBLE: NO OBLIGATORIO" },
+            { Nro: 8, Efecto: "CINTAS P/EMBALAJE: MATERIAL: PLASTICO, USO: P/EMBALAR, ANCHO: 48 mm, LARGO: 100 M" },
+            { Nro: 9, Efecto: "PAPEL HIGIENICO; PRESENTACION: ENVASE X 4 UN, TIPO: ROLLO, ANCHO: 10 Cm, LARGO: 80 M, TIPO DE HOJA: SIMPLE" },
+            { Nro: 10, Efecto: "PAPELES DE LIJA; TIPO: P/PARED, NUMERO: 100, PRESENTACION: SIN VALOR UN" },
+            { Nro: 11, Efecto: "PAPELES DE LIJA; TIPO: AL AGUA, NUMERO: 180, PRESENTACION: UNIDAD" },
+            { Nro: 12, Efecto: "CARPETAS; MATERIAL: CARTULINA, COLOR: ROSA, TAMAÑO: 36,5 X 27,8 Cm, TIPO: QUAL ES, PRESENTACION: PAQUETE X 50 U, SUJECION: BROCHE TIPO NEPACO, MEMBRETE: SIN, LENGUETA: SIN" },
+            { Nro: 13, Efecto: "ESPIRALES P/ANILLADO: DIAMETRO: 7 mm, MATERIAL: PLASTICO" },
+            { Nro: 14, Efecto: "BIBLIORATOS; ANILLO: 2 Y PALANCA, TAMAÑO: A4, TAPAS: CARTON, LOMO: CARTON, ANCHO: 85 mm, COLOR: GRIS NEGRO AZUL, MATERIAL: CARTON" },
+            { Nro: 15, Efecto: "CARPETAS P/ENCUADERNACION; TAMAÑO: OFICIO, ESPESOR: 9 mm, MATERIAL LOMO: PLASTICO TRANPARENTE, PEGAMENTO: SIN, TAPA: TRANSPARENTE" },
+            { Nro: 16, Efecto: "BROCHES P/ABROCHADORA; NUMERO: 21/6, PRESENTACION: CAJA X 1000 UNIDADES" },
+            { Nro: 17, Efecto: "TIJERAS P/CORTAR PAPELES; LONG. DE CUERPO: 21 Cm, MATERIAL: METAL, CUCHILLA: REDONDEADAS, MANGO: PLASTICO" },
+            { Nro: 18, Efecto: "BROCHES P/ABROCHADORA; NUMERO: 24/6, PRESENTACION: CAJA X 1000 UN" },
+            { Nro: 19, Efecto: "PAPELES EN HOJA; TIPO DE PAPEL: CARTULINA, DIMENSION: 63 X 44,5 Cm, GRAMAJE: 125 GR/M2, PRESENTACION: UNIDAD, CERTIFICADO FORESTAL (GFS): CON, CERTIFICACION SOSTENIBLE: CON" },
+            { Nro: 20, Efecto: "INSECTICIDAS; PRINCIPIO ACTIVO: HIDRAMETILNONA, CONTROL: CUCARACHA, ACCION: INSECTICIDA, PRESENTACION: ENVASE X 360 CM3" },
+            { Nro: 21, Efecto: "INSECTICIDAS; PRINCIPIO ACTIVO: BETA CYFLUTRINA, USO P/CONTROL: MOSCAS Y MOSQUITOS, ACCION: RESIDUAL, PRESENTACION: AEROSOL X 440 CM3, CONTROL: MOSCAS Y MOSQUITOS, CAPACIDAD: 440 CM3" },
+            { Nro: 22, Efecto: "BOLSAS DE RESIDUOS; DIMENSION: 90 X 110 Cm, PRESENTACION: ENVASE X 100 UN, ESPESOR: 100 Mn" },
+            { Nro: 23, Efecto: "TRAPOS REJILLA; DIMENSION: 40 X 45 Cm, MATERIAL: ALGODON" },
+            { Nro: 24, Efecto: "SECADORES DE GOMA; COLOR: NEGRO, LARGO: 50 Cm" },
+            { Nro: 25, Efecto: "LIMPIADORES; TIPO: DESODORANTE LIQUIDO, PRESENTACION: BIDON X 5 L" },
+            { Nro: 26, Efecto: "LIMPIADORES; TIPO: DESODORANTE DE AMBIENTE, PRESENTACION: ENVASE X 360 CM3, BIODEGRADABLE: NO" },
+            { Nro: 27, Efecto: "LIMPIADORES; TIPO: DETERGENTE, PRESENTACION: ENVASE X 500 CM3" },
+            { Nro: 28, Efecto: "CEPILLOS; TIPO: ESCOBA REFORZADA, MATERIAL: PAJA" },
+            { Nro: 29, Efecto: "CEPILLOS; TIPO: ESCOBA BARREHOJAS, MATERIAL: CERDAS METALICAS" },
+            { Nro: 30, Efecto: "CEPILLOS; TIPO: ESCOBA REFORZADA, MATERIAL: PLASTICO" },
+            { Nro: 31, Efecto: "TRAPOS DE PISO; DIMENSION: 50 X 50 Cm, COLOR: GRIS" },
+            { Nro: 32, Efecto: "CINTAS AISLADORAS; MATERIAL: PVC, ANCHO: 15 mm, LONG. DE CUERPO: 20 M, COLOR: NEGRO" },
+            { Nro: 33, Efecto: "CONDUCTORES UNIPOLARES P/ELECT; DIAMETRO EXTERIOR: 2,5 mm, CORRIENTE ADMISIBLE: 18 A, AISLACION: PVC, CORRIENTE NOMINAL: 18 A, TENSION NOMINAL: 220 V, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 34, Efecto: "CABLECANALES; MATERIAL: PVC, MEDIDA: 10 X 20 mm, CONDUCTO: 1" },
+            { Nro: 35, Efecto: "PORTALAMPARA; MATERIAL: PLASTICO, TIPO: CON INTERRUPTOR, ROSCA: E27, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 36, Efecto: "FICHAS ADAPTADORAS; CORRIENTE AGNISIBLE: 2 X 10 A, TENSION: 220 V, CANT. DE POLOS: 2, TIPO: TRIPLE, ENTRADA: 3 PERNOS CHATOS, TIPO DE ENTRADA: 3 PERNOS CHATOS, CANTIDAD SALIDAS: 2 ORIFICIOS REDONDOS, SALIDA: 2 ORFICOS REDONDOS" },
+            { Nro: 37, Efecto: "PROLONGADOR; TIPO: BIPOLAR, TOMAS: 4, PROTECCION TERMICA: CON, POTENCIA MAXIMA: 800 W, ALIMENTACION: 220 V, TENSION DE SALIDA: 220 V, LONG DE CUERPO: 3 M, TIPO DE TOMA: MULTIFICHA, INTERRUPTOR: CON, FILTRO DE LINEA: CON, TOMACORRIENTE: 4, TENSION: 220 V" },
+            { Nro: 38, Efecto: "BASES TOMACORRIENTE; CORRIENTE: 20 A, CANT. DE POLOS: 2, TENSION: 220 V, USO: P/TABLERO, TIPO: DOBLE, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 39, Efecto: "BASES TOMACORRIENTE; CORRENTE: 10 A, CANT. DE POLOS: 1, TENSION: 220 V, USO: EXTERIOR, TIPO: CAJA CAPSULADA, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 40, Efecto: "LAMPARA ELECTRONICA; TIPO: LED, POTENCIA: 40 W" },
+            { Nro: 41, Efecto: "ARTEFACTOS P/ALUMINACION; TIPO: INTERIOR, MODELO: PLAFON, MATERIAL: METAL, LAMPARA: TUBO LED, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 42, Efecto: "INTERRUPTORES ELECTRICOS; TIPO: TERMICO, CORRIENTE NOM: 25 A, TENSION NOM.: 230 V, TIPO DE PUNTA/MODELO: SICA, CODIGO: SIN VALOR, POLARIDAD: BIPOLAR, CORRIENTE: 25 A, TIPO PUNTA: SICA, TENSION: 230 V" },
+            { Nro: 43, Efecto: "BUSCAPOLOS; TIPO: COMUN, RANGO DE TENSION: 125 A 250 V, DETECTOR: LUMINICO" },
+            { Nro: 44, Efecto: "CABLES TALLER (T/T) P/ELECT; AISLACION: PVC, NUMERO DE CONDUCTORES: 3, DIAMETRO: 2,5 mm, SECCION: 2 mm2, APLICACION: CONEXION ELECTRICA, CORRIENTE NOMINAL: 13 A, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD, TENSION NOMINAL: 220 V" },
+            { Nro: 45, Efecto: "FICHAS TOMACORRIENTE; CANT. DE POLOS: BIPOLAR CON TIERRA, CORRIENTE ADMISIBLE: 10 A, ELEMENTO: HEMBRA, TENSION: 220 V, TIPO: 3.ESPIGAS PLANAS, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 46, Efecto: "ARTEFACTOS P/ILUMINACION; TIPO: REFLECTOR, MODELO: P/EXTERIOR, MATERIAL: PLASTICO Y METAL, LAMPARA: LED, CRITERIO D SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 47, Efecto: "CABLES COAXILES; DIAMETRO: 10,3 mm, TIPO: RG213 U, FREC. MAX: 1 GHZ, VELOC. PROPAG. (%): 66%, POTENCIA PICO: 100 W, RESIST. INT. DC: 50 ohm, POTENCIA MAXIMA: 100 W" },
+            { Nro: 48, Efecto: "CONECTORES ADAPTADORES; TIPO: PL MACHO P/ RG 213" },
+            { Nro: 49, Efecto: "CONECTORES ADAPTADORES; TIPO: FICHA HEMBRA" },
+            { Nro: 50, Efecto: "ARTEFACTOS P/ILUMINACION; TIPO: INTERIOR, MODELO: PLAFON SUSPENDIDO, MATERIAL: METAL Y POLICARBONATO, LAMPARA: LED, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 51, Efecto: "ARTEFACTOS P/ILUMINACION; TIPO: INTERIOR, MODELO: PLAFON SUSPENDIDO, MATERIAL: METAL Y POLICARBONATO, LAMPARA: LED, CRITERIO DE SEGURIDAD: SELLO DE SEGURIDAD" },
+            { Nro: 52, Efecto: "CABLES UTP; TIPO: INTERNO, CATEGORIA: 6E, NORMA: NO APLICA, AISLACION: PVC" },
+            { Nro: 53, Efecto: "CONECTORES ADAPTADORES; TIPO: PLUG RJ45" },
+            { Nro: 54, Efecto: "CARTUCHOS DE TONER; CODIGO: 1380850, COLOR: NEGRO, PRODUCTO: TONER, USO: LEXMARK, DESCRIPCION: TONER" },
+            { Nro: 55, Efecto: "CARTUCHOS DE TONER; CODIGO: TK172, USO: KYOCERA" },
+            { Nro: 56, Efecto: "CARTUCHOS DE TONER; USO: EPSON, CODIGO: 51011" },
+            { Nro: 57, Efecto: "MARTILLOS; TIPO: P/CARPINTERIA, MATERIAL DEL MANGO: MADERA, MANGO: ANTIDESLIZANTE, PESO CABEZA: 415 GR" },
+            { Nro: 58, Efecto: "NIVELES P/ALBAÑIL; ESTRUCTURA: PLASTICO, TIPO: BURBUJA DE AIRE, USO: CARPINTERIA, LONG.DE CUERPO: 60 Cm, MATERIAL ESTRUCTURA: PLASTICO" },
+            { Nro: 59, Efecto: "TORNILLOS; USO: CARPINTERIA, CABEZA: PLANA, RANURA: PLANA, MATERIAL: HIERRO, DIAMETRO: 4 mm, LARGO: 22 mm, PRESENTACION: CAJA X 200 UN" },
+            { Nro: 60, Efecto: "CLAVOS; TIPO: PUNTA PARIS, LARGO: 2 pulg, DIAMETRO: 2.1 mm" },
+            { Nro: 61, Efecto: "CLAVOS; TIPO: PUNTA PARIS, DIAMETRO: 3 mm, LARGO: 1 1/2 pulg" },
+            { Nro: 62, Efecto: "ALAMBRES DE ACERO; DIAMETRO: 1,5 mm, SECCION: CIRCULAR, TRATAMIENTO: GALVANIZADO" },
+            { Nro: 63, Efecto: "HOJAS DE SIERRAS SIN FIN; USO: MADERA, MATERIAL: ACERO CROMO VANADIO, ANCHO: 30 mm, ESPESOR: 0,8 mm, LARGO: 6 M, DISTANCIA ENTRE DIENTES: 0,7 mm" },
+            { Nro: 64, Efecto: "JUEGO DE DESTORNILLADORES; COMPONENTES: 16, TIPO: PUNTA PLANA Y PHILIPS" },
+            { Nro: 65, Efecto: "PINZAS P/TALLER; TIPO: PICO DE LORO, ACCESORIO: PAVONADO, MANGO: AISLANTE, LARGO: 250 mm, ACABADO: PAVONADO" },
+            { Nro: 66, Efecto: "MAZAS; MATERIAL: ACERO, PESO: 1 Kg, LONGITUD MANGO: 340 mm, SUPERFICIE IMPACTO: 30 mm" },
+            { Nro: 67, Efecto: "DESTORNILLADORES; DIAMETRO: 8 mm, TIPO DE PUNTA/MODELO: PHILIPS, LINEA TIPO: SIN VALOR, LONGITUD APROX.: 150 mm, NORMA: SIN VALOR, TIPO PUNTA: PHILIPS, LONGITUD: 150 mm" },
+            { Nro: 68, Efecto: "DESTORNILLADORES; DIAMETRO: 8 mm, TIPO DE PUNTA/MODELO: PUNTA PLANA, LINEA TIPO: SIN VALOR, LONGITUD APROX.: 150 mm, NORMA: SIN VALOR, TIPO PUNTA: PUNTA PLANA, LONGITUD: 150 mm" },
+            { Nro: 69, Efecto: "DISCOS DE CORTE ABRASIVO; DIAMETRO EXTERIOR: 115 mm, ESPESOR: 1 mm, USO: METAL, TIPO: DE CORTE METAL" },
+            { Nro: 70, Efecto: "DISCOS D/DEBASTADO ABRASIVO; DIAMETRO EXTERNO: 115 mm, ESPESOR: 6 mm, CENTRO DEPRIMIDO, USO: ACERO INOXIDABLE, CALIDAD: TIPO WALTER, DIAMETRO EXTERIOR: 115 mm" },
+            { Nro: 71, Efecto: "MECHAS MILIMETRICA; TIPO: ACERO RAPIDO, DIAMETRO: 6 mm, LARGO: ESTANDAR, VASTAGO: CILINDRICO" },
+            { Nro: 72, Efecto: "TENAZAS; LONG. DE CORTE: 8 pulg, DIAMETRO: 8 pulg, MANGO: ACERO, MEDIDA: 8 pulg" },
+            { Nro: 73, Efecto: "MARTILLOS; TIPO: GALPONERO, MATERIAL DEL MANGO: MADERA, MANGO: ANTIDESLIZANTE, PESO CABEZA: 340 GR" },
+            { Nro: 74, Efecto: "RASTRILLOS; TIPO DIENTE: PLANO, MANGO: MADERA, PESO: SIN VALOR, EMPUÑADURA: SIN VALOR, CANT. DE DIENTES: 15, CANTIDAD DE DIENTES: 15, MATERIAL EMPUÑADURA: MADERA" },
+            { Nro: 75, Efecto: "TORNILLOS; RANURA: PHILIPS, MATERIAL: ACERO ZINCADO, DIAMETRO: 6 X 1 pulg, LARGO: 6 X 1 pulg" },
+            { Nro: 76, Efecto: "RODILLOS; MATERIAL: POLIESTER, LARGO: 22 Cm" },
+            { Nro: 77, Efecto: "PINCELES; TIPO: PINCELETA, USO: PINTURA, NUMERO: 40, MATERIAL: CERDA" },
+            { Nro: 78, Efecto: "CERRADURAS; MATERIAL DE LA CAJA: HIERRO/BRONCE, MATERIAL TAMBOR: BRONCE" },
+            { Nro: 79, Efecto: "PINCELES; TIPO: CHATO, USO: PINTURA, NUMERO: 15, MATERIAL: CERDA" },
+            { Nro: 80, Efecto: "PINCELES; TIPO: PINCELETA, USO: PINTURA, NUMERO: 20, MATERIAL: CERDA BLANCA" },
+            { Nro: 81, Efecto: "PINCELES; TIPO: BROCHA, USO: PINTURA, NUMERO: 1 pulg, MATERIAL: CERDA" },
+            { Nro: 82, Efecto: "PRECINTOS PLASTICOS; TIPO: 300 X 4,8 mm, TRABAS DE SEGURIDAD: CON" },
+            { Nro: 83, Efecto: "TORNILLOS; RANURA: AUTOPERFORANTE, MATERIAL: HIERRO FOSFATIZADO, DIAMETRO: 6 mm, LARGO: 1 1/2 pulg" },
+            { Nro: 84, Efecto: "PRECINTOS PLASTICOS; TIPO: NUMERADO, TRABAS DE SEGURIDAD: 1" },
+            { Nro: 85, Efecto: "PAPELES DE LIJA; NUMERO: 80, PRESENTACION: POR UNIDAD, TIPO: AL AGUA" },
+            { Nro: 86, Efecto: "PAPELES DE LIJA; TIPO: AL AGUA, NUMERO: 240, PRESENTACION: UNIDAD" },
+            { Nro: 87, Efecto: "PAPELES DE LIJA; TIPO: AL AGUA, NUMERO: 500, PRESENTACION: UNIDAD" },
+            { Nro: 88, Efecto: "DISCOS ABRASIVOS; USO: METAL, TIPO: FLAP, DIAMETRO EXTERIOR: 115 mm, DIAMETRO DE EJE: 22 mm, ESPESOR: 10 mm" },
+            { Nro: 89, Efecto: "DISCOS DE LIJA; NUMERO: SIN VALOR, TIPO: GRANO FINO, PRESENTACION: UNIDAD" }
+        ];
+
+        // Cargar datos en la tabla
+        const tableBody = document.getElementById('tableBody');
+        effects.forEach(effect => {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${effect.Nro}</td><td>${effect.Efecto}</td>`;
+            tableBody.appendChild(row);
+        });
+
+        // Función para filtrar la tabla
+        function filterTable() {
+            const searchValue = document.getElementById('search').value.toLowerCase();
+            const rows = tableBody.getElementsByTagName('tr');
+            for (let row of rows) {
+                const effectCell = row.getElementsByTagName('td')[1];
+                const effectText = effectCell.textContent.toLowerCase();
+                row.style.display = effectText.includes(searchValue) ? '' : 'none';
+            }
+        }
+
+        // Función para exportar a CSV
+        function exportToCSV() {
+            const csv = Papa.unparse(effects, { delimiter: ";" });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'efectos.csv';
+            link.click();
+        }
+    </script>
+</body>
+</html>
